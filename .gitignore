@@ -1,6 +1,7 @@
 .DS_Store
 data/
 LEARNING_NOTES.md
+PROCESS_GUIDE.md
 .venv/
 target/
 dbt_packages/

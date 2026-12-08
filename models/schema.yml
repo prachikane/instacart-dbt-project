@@ -1,0 +1,119 @@
+version: 2
+
+sources:
+  - name: instacart_raw
+    schema: instacart_raw
+    tables:
+      - name: orders
+      - name: order_products__prior
+      - name: order_products__train
+      - name: products
+      - name: aisles
+      - name: departments
+
+models:
+  - name: stg_orders
+    description: One row per order, cleaned. No business logic.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: user_id
+        tests: [not_null]
+      - name: eval_set
+        tests:
+          - accepted_values:
+              values: ['prior', 'train', 'test']
+      - name: order_dow
+        tests:
+          - accepted_values:
+              values: [0, 1, 2, 3, 4, 5, 6]
+      - name: order_hour_of_day
+        tests:
+          - accepted_values:
+              values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+
+  - name: stg_order_products_prior
+    columns:
+      - name: order_id
+        tests: [not_null]
+      - name: product_id
+        tests: [not_null]
+      - name: reordered
+        tests:
+          - accepted_values:
+              values: [0, 1]
+
+  - name: stg_order_products_train
+    columns:
+      - name: order_id
+        tests: [not_null]
+      - name: product_id
+        tests: [not_null]
+      - name: reordered
+        tests:
+          - accepted_values:
+              values: [0, 1]
+
+  - name: stg_products
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: stg_aisles
+    columns:
+      - name: aisle_id
+        tests: [unique, not_null]
+
+  - name: stg_departments
+    columns:
+      - name: department_id
+        tests: [unique, not_null]
+
+  - name: fct_order_items
+    description: "One row per order line. Grain: order_id + product_id."
+    columns:
+      - name: order_id
+        tests:
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: product_id
+        tests:
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+
+  - name: fct_orders
+    description: One row per order (prior + train). Basket size = items in order.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: basket_size
+        tests: [not_null]
+
+  - name: dim_products
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: dim_users
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+
+  - name: mart_metrics_by_order_number
+    description: Each metric defined once, here. See docs/metrics.md.
+    columns:
+      - name: order_number
+        tests: [unique, not_null]
+      - name: avg_basket_size
+        tests: [not_null]
+
+  - name: mart_department_share
+    description: Department share of items. See docs/metrics.md.
+    columns:
+      - name: department_id
+        tests: [unique, not_null]
+      - name: item_share
+        tests: [not_null]
+

@@ -1,0 +1,29 @@
+name: instacart_project
+version: 1.0.0
+
+# tells dbt which config format this file uses; always 2 in modern dbt.
+config-version: 2
+
+# which connection profile in ~/.dbt/profiles.yml dbt should use to reach your warehouse. This one line is how dbt knows where to run your SQL.
+profile: instacart_project
+
+# where dbt looks for each file type. target-path is where dbt writes compiled SQL and run results; you never edit those by hand.
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+target-path: "target"
+
+# folders dbt clean is allowed to delete.
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  instacart_project:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

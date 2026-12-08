@@ -1,0 +1,13 @@
+# Copy to ~/.dbt/profiles.yml and fill in your own GCP project.
+# Never commit real credentials. This file is an example only.
+instacart_project:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: YOUR_GCP_PROJECT
+      dataset: instacart_dbt
+      threads: 4
+      timeout_seconds: 300
+      location: US

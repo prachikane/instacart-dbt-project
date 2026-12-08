@@ -1,2 +1,8 @@
 data/
 LEARNING_NOTES.md
+.venv/
+target/
+dbt_packages/
+logs/
+*.csv
+profiles.yml
